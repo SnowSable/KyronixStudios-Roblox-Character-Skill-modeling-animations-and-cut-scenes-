@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Reference marks · KyronixStudiosCharacters</title>
+<style>
+*{box-sizing:border-box}body{background:#0e131b;color:#edf2fa;margin:auto;max-width:1540px;padding:24px 3%;font:16px/1.5 system-ui,sans-serif}
+main,header,nav,footer{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+header{border-bottom:1px solid #354253;padding-bottom:18px}small{color:#84ddcd;letter-spacing:.12em}h1{font-size:26px;margin:2px 0}
+p{color:#b7c5d7;margin:.55rem 0 1rem}nav{justify-content:flex-start;margin:20px 0}
+button,select{font:inherit;cursor:pointer;color:inherit;background:#222f42;border:1px solid #46566e;padding:9px 14px;border-radius:7px}
+button:hover,button:focus,select:focus{border-color:#83dbca}button:disabled{opacity:.32;cursor:auto}
+#save{background:#91efda;color:#111e28;font-weight:650}#stat{font-variant-numeric:tabular-nums;margin-left:auto}
+main{align-items:flex-start;flex-wrap:nowrap}figure{margin:0;flex:1;min-width:0}figcaption{padding:0 0 8px;color:#d6dfef}
+.frame{position:relative;line-height:0;border:1px solid #42516b;overflow:hidden;cursor:crosshair}
+img{width:100%;display:block;user-select:none;-webkit-user-drag:none}
+i{position:absolute;width:10px;height:10px;background:#79eee0;border:1px solid #182935;box-shadow:0 0 0 1.5px #fff;border-radius:50%;transform:translate(-50%,-50%);pointer-events:none}
+i.hot{background:#ffb95c;width:14px;height:14px;z-index:2;box-shadow:0 0 0 2px white,0 0 0 4px #311d08}
+footer{margin-top:14px}#info{color:#ffcf84}aside{margin-top:24px;border-top:1px solid #354253;padding-top:16px}
+@media(max-width:800px){main{flex-direction:column}figure{width:100%}}
+</style></head>
+<body>
+<header><div><small>KYRONIX STUDIOS &nbsp; / &nbsp; CHARACTER REPLICATION</small><h1>Mark the performance</h1></div>
+<button id="save">Save observations</button></header>
+<nav><button id="prev">← Previous</button><button id="next">Next →</button>
+<label>Landmark &nbsp;<select id="joint"></select></label><button id="advance">Next point</button><span id="stat"></span></nav>
+<main id="frames"></main>
+<footer><span id="info" aria-live="polite"></span><button id="undo">Undo</button></footer>
+<aside>Choose the actor’s anatomical side. Click a frame to place or move the selected point.
+<p>Orange marks the selected point. Teal shows the other observations. Leave hidden points unmarked. Use the clear button below the image to remove a point. The arrows change frames. The saved JSON uses the original media paths. Keep it beside your plan.</p></aside>
+<script>
+const [plan,pictures]=/*DATA*/null;
+const el=id=>document.getElementById(id);
+const keys=plan.points, sides=Object.keys(pictures), stack=[];
+let index=0, dirty=false;
+for(const k of keys)el("joint").add(new Option(k,k));
+function set(side,key,value){
+ const item=plan.samples[index][side];
+ stack.push([index,side,key,item[key]]);item[key]=value;dirty=true;render();
+}
+function render(){
+ const row=plan.samples[index],key=el("joint").value;
+ el("frames").replaceChildren();
+ el("stat").textContent=row.shot+"  ·  "+(index+1)+" / "+plan.samples.length;
+ el("prev").disabled=index===0;el("next").disabled=index===plan.samples.length-1;el("undo").disabled=!stack.length;
+ const note=[];
+ for(const side of sides){
+  const [number,t,image]=pictures[side][index],panel=document.createElement("figure");
+  const title=document.createElement("figcaption"),box=document.createElement("div"),img=new Image();
+  title.textContent=(side==="source"?"Reference":"Render")+"   /   "+number+"   ·   "+t.toFixed(5)+" s";
+  box.className="frame";img.src="data:image/jpeg;base64,"+image;img.alt=title.textContent;box.append(img);
+  box.onclick=e=>{const rect=img.getBoundingClientRect();
+   const uv=[(e.clientX-rect.left)/rect.width,(e.clientY-rect.top)/rect.height].map(v=>Math.max(0,Math.min(1,+v.toFixed(7))));
+   set(side,key,uv);};
+  for(const [k,v] of Object.entries(row[side])){
+   if(!v)continue;
+   const dot=document.createElement("i");if(k===key)dot.className="hot";
+   dot.style.left=v[0]*100+"%";dot.style.top=v[1]*100+"%";box.append(dot);
+  }
+  const clear=document.createElement("button");clear.textContent="Clear "+side+" point";clear.disabled=!row[side][key];
+  clear.onclick=()=>set(side,key,null);clear.style.marginTop="10px";panel.append(title,box,clear);el("frames").append(panel);
+  note.push(side+"  "+(row[side][key]?row[side][key].map(x=>x.toFixed(4)).join(", "):"unmarked"));
+ }
+ el("info").textContent=key+"   ·   "+note.join("   /   ");
+}
+el("joint").onchange=render;
+el("advance").onclick=()=>{el("joint").selectedIndex=(el("joint").selectedIndex+1)%keys.length;render()};
+el("next").onclick=()=>{index++;render()};
+el("prev").onclick=()=>{index--;render()};
+el("undo").onclick=()=>{const [i,side,k,v]=stack.pop();index=i;plan.samples[i][side][k]=v;el("joint").value=k;dirty=true;render()};
+el("save").onclick=()=>{
+ const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([JSON.stringify(plan,null,2)],{type:"application/json"}));
+ a.download="Observations.json";a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000);dirty=false;
+};
+window.addEventListener("keydown",e=>{if(e.target.tagName==="SELECT")return;
+ if(e.key==="ArrowRight")el("next").click();if(e.key==="ArrowLeft")el("prev").click()});
+window.addEventListener("beforeunload",e=>{if(dirty){e.preventDefault();e.returnValue=true}});
+render();
+</script></body></html>

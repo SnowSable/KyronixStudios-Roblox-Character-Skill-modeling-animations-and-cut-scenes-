@@ -1,0 +1,4 @@
+schema_version: "1.1"
+name: refuse-stale-review
+expected_outcome: |
+  Keep the draft outside Showcase. Correct the rear and rerender before approval.

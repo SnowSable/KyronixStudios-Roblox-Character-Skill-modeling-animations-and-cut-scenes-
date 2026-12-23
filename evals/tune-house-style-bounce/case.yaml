@@ -1,0 +1,4 @@
+schema_version: "1.1"
+name: tune-house-style-bounce
+expected_outcome: |
+  Changes the run bounce default in references/house-style.md and the matching gate in references/review-and-qa.md together, and rebuilds or explains how the run picks it up.

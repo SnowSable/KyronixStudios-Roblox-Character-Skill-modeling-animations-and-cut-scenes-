@@ -1,0 +1,4 @@
+interface:
+  display_name: "KyronixStudiosCharacters"
+  short_description: "Model, animate and match references on Roblox R6 and R15 rigs"
+  default_prompt: "Use $kyronixstudioscharacters to generate a turnaround from my character image first, then model from it part by part and test the rig."

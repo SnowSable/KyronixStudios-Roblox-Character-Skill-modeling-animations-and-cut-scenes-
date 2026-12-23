@@ -1,0 +1,7 @@
+__pycache__/
+*.pyc
+*.blend1
+dist/
+out/
+.private-patterns
+.DS_Store

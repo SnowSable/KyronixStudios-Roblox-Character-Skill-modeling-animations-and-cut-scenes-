@@ -1,0 +1,1 @@
+The front render is attractive but the rear graphic is mirrored and the head preview is stale.

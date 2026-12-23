@@ -1,0 +1,4 @@
+schema_version: "1.1"
+name: sword-three-hit-combo
+expected_outcome: |
+  Picks a grip and guard, blocks poses from a reference or the measured numbers, chains the hits so velocity carries across cuts, passes the gates and a critic round, and names any R6 limits.

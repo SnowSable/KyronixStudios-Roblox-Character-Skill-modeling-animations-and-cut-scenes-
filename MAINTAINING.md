@@ -1,0 +1,5 @@
+# Maintaining KyronixStudiosCharacters
+
+Run studio/check.py, `python -m unittest discover -s studio` and scripts/selftest.py in a clean environment. With the companion vault available, check studio/library.py path and studio/library.py verify. Use an external work folder for prior R6 generators. For changes to bind data, regenerate the demonstrations in a new folder and run studio/check.py with that showcase path. Check skin and motion in Blender and Studio separately. Keep contributor notices in LICENSE.
+
+Update CHANGELOG.md, run build_skill.py --check, then build_skill.py. The installer archive is built from an explicit allowlist. Keep the optional local vault, imported artwork, binary outputs and private data outside the skill. Check redistribution terms separately before sharing third-party files.

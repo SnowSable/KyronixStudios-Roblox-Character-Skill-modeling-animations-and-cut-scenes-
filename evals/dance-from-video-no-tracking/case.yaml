@@ -1,0 +1,4 @@
+schema_version: "1.1"
+name: dance-from-video-no-tracking
+expected_outcome: |
+  Asks for the video if it isn't attached, then plans or does hand blocking from numbered contact sheets, with timing from the beat and hip sway only; never pose tracking.

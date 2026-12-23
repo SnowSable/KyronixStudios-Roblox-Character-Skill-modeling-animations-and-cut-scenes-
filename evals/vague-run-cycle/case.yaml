@@ -1,0 +1,4 @@
+schema_version: "1.1"
+name: vague-run-cycle
+expected_outcome: |
+  Starts from the shipped run example (scripts/gen/run5.py), keeps the torso calm and the back leg tucked, checks the gates, and delivers a clip with a 3/4, side and in-game back preview.

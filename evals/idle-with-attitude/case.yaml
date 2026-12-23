@@ -1,0 +1,4 @@
+schema_version: "1.1"
+name: idle-with-attitude
+expected_outcome: |
+  Builds a personality stance that reads from the in-game back camera, stands nearly upright, moves enough to look alive, and sets up the idle family rules (frame 0 shared, last keyframe named End) if fidgets are added.

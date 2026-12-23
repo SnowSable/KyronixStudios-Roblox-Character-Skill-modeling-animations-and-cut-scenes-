@@ -1,0 +1,4 @@
+schema_version: "1.1"
+name: dash-moves-the-character
+expected_outcome: |
+  Delivers directional dash clips plus a gameplay function that moves the character (a velocity burst along the camera axes), not a clip alone.

@@ -1,0 +1,30 @@
+name: selftest
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+jobs:
+  selftest:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - run: sudo apt-get update && sudo apt-get install -y ffmpeg
+      - run: pip install -r requirements.txt
+      - name: Dual rig regression checks
+        run: python studio/check.py
+      - name: Character and vault regressions
+        run: python -m unittest discover -s studio
+      - name: Toolkit selftest (must print ALL GOOD)
+        env:
+          MPLBACKEND: Agg
+        run: |
+          mkdir -p /tmp/work && cd /tmp/work
+          python "$GITHUB_WORKSPACE/scripts/selftest.py"
+      - name: Package checks (frontmatter, links, no personal details)
+        run: python build_skill.py --check
